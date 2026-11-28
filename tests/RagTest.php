@@ -48,6 +48,8 @@ test('pre-turn router injects the retrieved chunks as a system block', function 
     $response = $agent->respond('What is the refund deadline?');
 
     expect($response)->toBe('The refund deadline is 30 days.');
+    expect($client->structuredCalls[0]['model'])->toBe('google/gemini-3.5-flash-lite');
+    expect($client->chatCalls[0]['model'])->toBe('openai/gpt-6-luna');
     $messages = $client->chatCalls[0]['messages'];
     expect($messages)->toHaveCount(2);
     expect($messages[0]['role'])->toBe('system');

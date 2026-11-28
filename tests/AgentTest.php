@@ -1,6 +1,7 @@
 <?php
 
 use AgentIa\Agent;
+use AgentIa\Memory\PdoTopicsBackend;
 
 /**
  * Offline Agent tests: all behavior is exercised with the FakeChatClient
@@ -73,6 +74,48 @@ test('memory survives across instances with an injected backend', function () {
     // The second instance loads the history from the backend before responding.
     expect($backend->sessions['sess-1'])->toHaveCount(4);
     expect($backend->sessions['sess-1'][0])->toBe(['role' => 'user', 'content' => 'My name is Felipe.']);
+});
+
+test('uses the default light model to update topic memory', function () {
+    $pdo = new PDO('sqlite::memory:');
+    $pdo->exec('CREATE TABLE agent_topics (
+        id INTEGER PRIMARY KEY,
+        session_id TEXT NOT NULL,
+        description TEXT NOT NULL,
+        messages TEXT NOT NULL,
+        notes TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )');
+    $backend = new PdoTopicsBackend($pdo);
+    $backend->create('sess-1', 'Delivery preferences', [], ['Receives orders on weekdays.']);
+
+    $client = new FakeChatClient(
+        [['content' => 'I will remember that.']],
+        [
+            ['ids' => [1]],
+            ['operations' => [[
+                'action' => 'update',
+                'id' => 1,
+                'description' => 'Delivery preferences',
+                'messages' => ['Please deliver on Tuesdays.'],
+                'notes' => ['Prefers Tuesday delivery.'],
+            ]]],
+        ],
+    );
+    $agent = new Agent($client);
+    $agent->sessionId = 'sess-1';
+    $agent->topicMemory = $backend;
+
+    expect($agent->respond('Please deliver on Tuesdays.'))->toBe('I will remember that.');
+    expect(array_column($client->structuredCalls, 'model'))->toBe([
+        'google/gemini-3.5-flash-lite',
+        'google/gemini-3.5-flash-lite',
+    ]);
+    expect($backend->all('sess-1')[0]['notes'])->toBe([
+        'Receives orders on weekdays.',
+        'Prefers Tuesday delivery.',
+    ]);
 });
 
 test('sessionId is required when a memory backend is set', function () {
