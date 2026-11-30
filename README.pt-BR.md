@@ -52,7 +52,7 @@ Os modelos são configuráveis (padrões exibidos):
 
 ```php
 $agent->model = 'openai/gpt-6-luna';            // modelo principal: respostas + tool calling
-$agent->lightModel = 'google/gemini-2.5-flash'; // modelo leve: decisões internas
+$agent->lightModel = 'google/gemini-3.5-flash-lite'; // modelo leve: decisões internas
 $agent->options = ['temperature' => 0.4];       // passado a toda chamada de chat
 ```
 

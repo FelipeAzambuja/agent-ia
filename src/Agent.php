@@ -54,7 +54,7 @@ class Agent
     /** Main model for responses. */
     public string $model = 'openai/gpt-6-luna';
     /** Light model for internal decisions (continuity, topics, delegation status). */
-    public string $lightModel = 'google/gemini-2.5-flash';
+    public string $lightModel = 'google/gemini-3.5-flash-lite';
     /** Conversational memory backend; null = history lives only in the process. */
     public ?MemoryBackend $memory = null;
     /** Long-term topic memory backend; null = disabled. */
